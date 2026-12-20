@@ -93,12 +93,12 @@ if($('#si')){
   const ratio=rv>0?Math.min(1,si/rv):1,paid=Math.max(0,Math.min(loss*ratio,si)-xs),short=Math.max(0,loss-paid);
   $('#paid').textContent=naira(paid);$('#paid').className='big '+(ratio<1?'bad':'ok');
   $('#ubars').innerHTML=bars([['Your loss',loss,''],['Insurer pays',paid,'g'],['You bear',short,'r']],loss);
-  $('#usum').innerHTML=rv>0&&ratio<1?`You are insured for <b>${Math.round(ratio*100)}%</b> of replacement value, so about <b>${naira(short)}</b> of this loss would fall on the business. Raising the sum insured to <b>${naira(rv)}</b> removes the average penalty.`:`Your sum insured meets the replacement value, so average would not apply. You bear only the excess of <b>${naira(Math.min(xs,loss))}</b>.`};
- const calcG=()=>{const st=num($('#staff').value),em=num($('#emol').value),pay=st*em,gl=pay*3,ns=pay/12*.01;
+  $('#usum').innerHTML=rv>0&&ratio<1?`You are insured for <b>${Math.round(ratio*100)}%</b> of replacement value, so about <b>${naira(short)}</b> of this loss would fall on the business. Raising the sum insured to <b>${naira(rv)}</b> removes the average penalty.`:short>Math.min(xs,loss)?`Average would not apply, but this loss is bigger than your sum insured, so about <b>${naira(short)}</b> would fall on the business, including the excess.`:`Your sum insured meets the replacement value, so average would not apply. You bear only the excess of <b>${naira(Math.min(xs,loss))}</b>.`};
+ const calcG=()=>{const st=num($('#staffn').value),em=num($('#emol').value),pay=st*em,gl=pay*3,ns=pay/12*.01;
   $('#glife').textContent=naira(gl);
   $('#gbars').innerHTML=bars([['Annual payroll',pay,''],['Group life minimum',gl,'g']],gl)+`<div class="bar"><span>NSITF a month</span><i class="r" style="width:${gl?Math.max(1,ns/gl*100):1}%"></i><b>${naira(ns)}</b></div>`;
   $('#gsum').innerHTML=st&&em?`For <b>${st.toLocaleString('en-GB')}</b> employees on an average of <b>${naira(em)}</b> a year, each employee needs life cover of at least <b>${naira(em*3)}</b>. Your NSITF contribution would be about <b>${naira(ns)}</b> a month (<b>${naira(ns*12)}</b> a year).`:'Enter your headcount and average emolument.'};
- $$('.money input,#staff').forEach(el=>{el.addEventListener('input',()=>{calcU();calcG()});el.addEventListener('blur',()=>{const n=num(el.value);el.value=n?n.toLocaleString('en-GB'):''})});
+ $$('.money input,#staffn').forEach(el=>{el.addEventListener('input',()=>{calcU();calcG()});el.addEventListener('blur',()=>{const n=num(el.value);el.value=n?n.toLocaleString('en-GB'):''})});
  calcU();calcG();
 }
 
@@ -117,22 +117,35 @@ if(cs){
  const showD=()=>{$('#cdocT').textContent=sel.value;$('#cdoc').innerHTML=C.docs[sel.value].map(t=>`<li>${esc(t)}</li>`).join('')};sel.addEventListener('change',showD);showD();
 }
 
-/* contact form */
+/* contact form: saves to the Atonia backend, email stays as backup */
 const form=$('#form');
 if(form){
  const topics=JSON.parse($('#topicdata').textContent),sel=$('#ftopic');
  sel.innerHTML=topics.map(t=>`<option>${esc(t)}</option>`).join('');
  const want=new URLSearchParams(location.search).get('topic');if(want&&topics.includes(want))sel.value=want;
  try{const c=sessionStorage.getItem('atoniaCheck');if(c){$('#fmsg').value=c;sessionStorage.removeItem('atoniaCheck')}}catch(_){}
- form.addEventListener('submit',e=>{e.preventDefault();
-  const n=$('#fname').value.trim(),em=$('#femail').value.trim();
+ // Same server in production; FastAPI on port 8001 while testing with Live Server.
+ const API=window.ATONIA_API??(location.port==='5501'?'http://127.0.0.1:8001':'');
+ const btn=form.querySelector('button[type=submit]'),btnText=btn?btn.textContent:'';
+ const busy=b=>{if(btn){btn.disabled=b;btn.textContent=b?'Sending…':btnText}};
+ form.addEventListener('submit',async e=>{e.preventDefault();
+  const n=$('#fname').value.trim(),em=$('#femail').value.trim(),co=$('#fco').value.trim(),ph=$('#fphone').value.trim(),rn=$('#frenew').value,msg=$('#fmsg').value.trim();
   if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#ferr').textContent='Please add your name and a valid email address.';return}
   if(!$('#fconsent').checked){$('#ferr').textContent='Please tick the consent box so we can reply.';return}
   $('#ferr').textContent='';
-  const body=`Name: ${n}\nCompany: ${$('#fco').value.trim()}\nEmail: ${em}\nPhone: ${$('#fphone').value.trim()}\nArea to review: ${sel.value}\nNext renewal: ${$('#frenew').value}\n\n${$('#fmsg').value.trim()}`;
+  const body=`Name: ${n}\nCompany: ${co}\nEmail: ${em}\nPhone: ${ph}\nArea to review: ${sel.value}\nNext renewal: ${rn}\n\n${msg}`;
   $('#pre').textContent=body;
-  $('#mailto').href='mailto:info@atoniabrokers.com?subject='+encodeURIComponent('Cover review request: '+($('#fco').value.trim()||n))+'&body='+encodeURIComponent(body);
-  $('#sent').classList.add('show');$('#sent').scrollIntoView({block:'nearest'});
+  $('#mailto').href='mailto:info@atoniabrokers.com?subject='+encodeURIComponent('Cover review request: '+(co||n))+'&body='+encodeURIComponent(body);
+  busy(true);let saved=false;const head=$('#sent b'),sub=$('#sent span');
+  try{const r=await fetch(API+'/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:n,company:co,email:em,phone:ph,topic:sel.value,renewal_month:rn,message:msg,consent:true,page:location.pathname,website:($('#fweb')||{}).value||''})});
+   const j=await r.json().catch(()=>({}));
+   if(r.ok){saved=true;head.textContent='Request received.';sub.textContent=j.message||'Thank you, an Atonia broker will be in touch.';form.reset();sel.value=want&&topics.includes(want)?want:topics[0]}
+   else if(r.status===422||r.status===429){$('#ferr').textContent=j.detail||'Please check the form.';busy(false);return}
+  }catch(_){/* server unreachable: fall back to email */}
+  if(!saved){head.textContent='We could not send it automatically.';sub.textContent='Please open it in your email app, or copy it and send it to info@atoniabrokers.com.'}
+  const acts=$('#sent div');if(acts)acts.style.display=saved?'none':'flex';$('#pre').style.display=saved?'none':'';
+  busy(false);$('#sent').classList.add('show');$('#sent').scrollIntoView({block:'nearest'});
  });
  $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('To: info@atoniabrokers.com\n\n'+$('#pre').textContent);$('#copy').textContent='Copied'}catch(_){$('#copy').textContent='Select the text below to copy'}});
 }
