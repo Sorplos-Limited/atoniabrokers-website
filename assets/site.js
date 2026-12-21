@@ -125,7 +125,7 @@ if(form){
  const want=new URLSearchParams(location.search).get('topic');if(want&&topics.includes(want))sel.value=want;
  try{const c=sessionStorage.getItem('atoniaCheck');if(c){$('#fmsg').value=c;sessionStorage.removeItem('atoniaCheck')}}catch(_){}
  // Same server in production; FastAPI on port 8001 while testing with Live Server.
- const API=window.ATONIA_API??(location.port==='5501'?'http://127.0.0.1:8001':'');
+ const API=window.ATONIA_API??(location.port==='5501'?'http://127.0.0.1:8001':null); // null: no backend yet, email only
  const btn=form.querySelector('button[type=submit]'),btnText=btn?btn.textContent:'';
  const busy=b=>{if(btn){btn.disabled=b;btn.textContent=b?'Sending…':btnText}};
  form.addEventListener('submit',async e=>{e.preventDefault();
@@ -136,7 +136,11 @@ if(form){
   const body=`Name: ${n}\nCompany: ${co}\nEmail: ${em}\nPhone: ${ph}\nArea to review: ${sel.value}\nNext renewal: ${rn}\n\n${msg}`;
   $('#pre').textContent=body;
   $('#mailto').href='mailto:info@atoniabrokers.com?subject='+encodeURIComponent('Cover review request: '+(co||n))+'&body='+encodeURIComponent(body);
-  busy(true);let saved=false;const head=$('#sent b'),sub=$('#sent span');
+  const head=$('#sent b'),sub=$('#sent span');
+  if(API===null){/* No enquiry API is live: offer the email draft, as before. */
+   $('#pre').style.display='';const acts0=$('#sent div');if(acts0)acts0.style.display='flex';
+   $('#sent').classList.add('show');$('#sent').scrollIntoView({block:'nearest'});return}
+  busy(true);let saved=false;
   try{const r=await fetch(API+'/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({name:n,company:co,email:em,phone:ph,topic:sel.value,renewal_month:rn,message:msg,consent:true,page:location.pathname,website:($('#fweb')||{}).value||''})});
    const j=await r.json().catch(()=>({}));
