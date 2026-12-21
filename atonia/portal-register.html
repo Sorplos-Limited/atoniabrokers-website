@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register your company | Atonia Insurer Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#10243E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 226'%3E%3Cpath d='M115 5L215 39V125C215 180 170 210 115 221C60 210 15 180 15 125V39Z' fill='%2310243E' stroke='%23C9A45C' stroke-width='10'/%3E%3Cpath d='M115 53L163 173H139L129 145H101L91 173H67ZM115 93L105 125H125Z' fill='%23C9A45C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/admin.css">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body class="adm">
+<!-- Submitting registers the company with the Atonia API (POST /v1/partner/register, assets/portal-auth.js). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="ag" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#D4AF6A"/><stop offset="100%" stop-color="#A9812F"/></linearGradient>
+<symbol id="shield" viewBox="0 0 230 226"><g transform="translate(5,5)"><path d="M110 0L210 34V120C210 175 165 205 110 216C55 205 10 175 10 120V34Z" fill="#10243E" stroke="url(#ag)" stroke-width="7"/><path d="M110 48L158 168H134L124 140H96L86 168H62ZM110 88L100 120H120Z" fill="url(#ag)"/></g></symbol></defs></svg>
+<div class="p-wiz">
+ <header><a class="a-login-brand" href="portal-login.html" style="margin:0;text-decoration:none"><svg aria-hidden="true"><use href="#shield"/></svg><span><b>Atonia</b><small>Insurer Portal</small></span></a><span class="a-sub">Already registered? <a class="a-link" href="portal-login.html">Sign in</a></span></header>
+ <ol class="p-prog" id="prog"><li>Company</li><li>Team</li><li>Products</li><li>Review</li></ol>
+ <h1 id="h" tabindex="-1"></h1><p class="a-sub" id="hs" style="margin:6px 0 20px"></p>
+ <form id="wiz" novalidate>
+
+ <div data-step="0">
+  <section class="a-card"><h2>Company Details</h2><p class="a-sub" style="margin-top:6px">This information will be used for regulatory compliance and contract generation.</p>
+   <div class="a-form">
+    <div class="field"><label for="c_name">Legal Company Name</label><input id="c_name" autocomplete="organization" required></div>
+    <div class="field"><label for="c_lic">NAICOM License Number</label><input id="c_lic" required></div>
+    <div class="field" style="grid-column:1/-1"><label for="c_addr">Registered Address</label><input id="c_addr" autocomplete="street-address" required></div>
+    <div class="field" style="grid-column:1/-1"><label for="c_contact">Contact Information</label><input id="c_contact" placeholder="Phone and email for partnership matters" required></div>
+   </div></section>
+ </div>
+
+ <div data-step="1" hidden>
+  <section class="a-card"><h2>Primary Administrator</h2><p class="a-sub" style="margin-top:6px">This user will have full administrative access to your company portal.</p>
+   <div class="a-form">
+    <div class="field" style="grid-column:1/-1"><label for="a_name">Full Name</label><input id="a_name" autocomplete="name" required></div>
+    <div class="field"><label for="a_email">Email Address</label><input id="a_email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="a_phone">Phone Number</label><input id="a_phone" type="tel" autocomplete="tel" placeholder="0803 000 0000" required></div>
+   </div></section>
+  <section class="a-card"><h2>Invite Your Team (Optional)</h2><p class="a-sub" style="margin-top:6px">Add seats now, or skip and invite any time from Settings → Team.</p>
+   <div class="p-mates" id="mates"></div>
+   <p class="a-sub" id="nomates" style="margin-top:12px">No teammates yet. Underwriters review applications, Claims Officers settle claims, Finance Officers reconcile settlement.</p>
+   <p style="margin-top:14px"><button class="btn line" type="button" id="addmate">Add Teammate</button></p>
+   <p class="p-help">Invitations go out once Atonia approves your company.</p></section>
+ </div>
+
+ <div data-step="2" hidden>
+  <section class="a-card"><h2>Product Categories</h2><p class="a-sub" style="margin-top:6px">Pick the categories you will list. Claim tracks (Managed or Assisted) are set per listing later in your dashboard.</p>
+   <div class="p-cats" id="cats"></div><span class="p-ferr" id="caterr"></span></section>
+ </div>
+
+ <div data-step="3" hidden>
+  <section class="a-card"><h2>Company Information</h2><dl class="p-rev" id="r_co" style="margin-top:12px"></dl></section>
+  <section class="a-card"><h2>Administrator</h2><dl class="p-rev" id="r_ad" style="margin-top:12px"></dl></section>
+  <section class="a-card"><h2 id="r_cat_h">Product Categories</h2><p id="r_cat" style="margin-top:10px"></p><p class="p-help">Claim tracks are set per listing later in your dashboard.</p></section>
+  <section class="a-card"><h2>Terms &amp; Conditions</h2><p class="a-sub" style="margin-top:8px">By submitting, you confirm that all information provided is accurate and you authorise Atonia to integrate with your systems per the configured endpoints. You agree to the partnership agreement Atonia sends you before go-live.</p>
+   <div class="a-prefs"><label><input type="checkbox" id="terms"><span><b>I accept the partnership agreement</b><small>Atonia sends the full agreement for signature after review.</small></span></label></div><span class="p-ferr" id="termerr"></span></section>
+ </div>
+
+ <p class="a-err" id="err" role="alert" style="margin-top:14px"></p>
+ <div class="a-foot"><button class="btn line" type="button" id="back">Back</button><button class="btn navy" type="submit" id="go">Continue</button></div>
+ </form>
+
+ <section class="a-card" id="done" hidden style="text-align:center;padding:40px 24px">
+  <h2 tabindex="-1">Registration received</h2>
+  <p class="a-sub" style="margin:10px auto 20px;max-width:52ch" id="donemsg"></p>
+  <a class="btn navy" href="portal-login.html">Go to sign in</a>
+ </section>
+</div>
+<script src="assets/portal-auth.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HEAD=[['Company Information','Tell us about your insurance company.'],['Team Invite','Create the primary administrator account for your company portal.'],['Product Selection','Choose the insurance product categories your company wants to offer through Atonia.'],['Review & Confirm','Review all the information before submitting your onboarding application.']];
+const CATS=[['motor','Motor','Vehicle and fleet insurance'],['health','Health','Medical and wellness cover'],['life','Life','Term, whole life and group life'],['general','General','Property, liability, business'],['travel','Travel','Domestic and international travel'],['marine','Marine','Cargo and goods in transit']];
+const ROLES=['Underwriter','Claims Officer','Finance Officer'];
+const EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/,PHONE=/^(\+?234|0)[789][01]\d{8}$/;
+let step=0;
+$('#cats').innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c[0]}"><span><b>${c[1]}</b><small>${c[2]}</small></span></label>`).join('');
+const mate=()=>{const d=document.createElement('div'),n=$$('.p-mate').length;d.className='p-mate';
+ d.innerHTML=`<div class="field"><label for="m${n}n">Full name</label><input id="m${n}n"></div><div class="field"><label for="m${n}e">Email</label><input id="m${n}e" type="email"></div><div class="field"><label for="m${n}r">Role</label><select id="m${n}r">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select></div><button class="btn line" type="button" aria-label="Remove teammate">Remove</button>`;
+ d.querySelector('button').onclick=()=>{d.remove();$('#nomates').hidden=!!$$('.p-mate').length};$('#mates').append(d);$('#nomates').hidden=true;d.querySelector('input').focus()};
+$('#addmate').onclick=mate;
+
+const bad=(id,msg)=>{const x=$(id);x.setAttribute('aria-invalid','true');let e=x.parentElement.querySelector('.p-ferr');if(!e){e=document.createElement('span');e.className='p-ferr';x.after(e)}e.textContent=msg;return x};
+const clear=()=>{$$('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));$$('.field .p-ferr').forEach(e=>e.remove());$('#caterr').textContent='';$('#termerr').textContent='';$('#err').textContent=''};
+const validate=()=>{clear();const errs=[];const need=(id,msg)=>{if(!$(id).value.trim())errs.push(bad(id,msg))};
+ if(step===0){need('#c_name','Enter the legal company name');need('#c_lic','Enter your NAICOM licence number');need('#c_addr','Enter the registered address');need('#c_contact','Enter contact information')}
+ if(step===1){need('#a_name','Enter the administrator’s name');
+  if(!EMAIL.test($('#a_email').value.trim()))errs.push(bad('#a_email','Enter a valid email address'));
+  if(!PHONE.test($('#a_phone').value.replace(/[\s-]/g,'')))errs.push(bad('#a_phone','Enter a valid Nigerian mobile number'));
+  $$('.p-mate').forEach(m=>{const [n,e]=m.querySelectorAll('input');if(n.value.trim()||e.value.trim()){if(!n.value.trim())errs.push(bad('#'+n.id,'Enter a name'));if(!EMAIL.test(e.value.trim()))errs.push(bad('#'+e.id,'Enter a valid email'))}})}
+ if(step===2&&!$$('#cats input:checked').length){$('#caterr').textContent='Choose at least one product category';errs.push($('#cats input'))}
+ if(step===3&&!$('#terms').checked){$('#termerr').textContent='Accept the partnership agreement to submit';errs.push($('#terms'))}
+ if(errs.length){errs[0].focus();$('#err').textContent=errs.length===1?'Please fix the highlighted field.':`Please fix the ${errs.length} highlighted fields.`}
+ return !errs.length};
+const row=(l,v)=>`<div><dt>${l}</dt><dd>${esc(v)||'—'}</dd></div>`;
+const review=()=>{const mates=$$('.p-mate').map(m=>{const [n,e]=m.querySelectorAll('input');return n.value.trim()?`${n.value.trim()} (${m.querySelector('select').value})`:''}).filter(Boolean),cats=$$('#cats input:checked').map(c=>CATS.find(x=>x[0]===c.value)[1]);
+ $('#r_co').innerHTML=row('Company Name',$('#c_name').value)+row('License Number',$('#c_lic').value)+row('Address',$('#c_addr').value)+row('Contact',$('#c_contact').value);
+ $('#r_ad').innerHTML=row('Name',$('#a_name').value+' · Company Admin')+row('Email',$('#a_email').value)+row('Phone',$('#a_phone').value)+row('Team Invites',mates.length?mates.join(', '):'None, invite any time from Settings');
+ $('#r_cat_h').textContent=`Product Categories (${cats.length})`;$('#r_cat').textContent=cats.join(', ')};
+const go=n=>{step=n;$$('[data-step]').forEach(s=>s.hidden=+s.dataset.step!==n);$$('#prog li').forEach((l,i)=>{l.classList.toggle('done',i<n);i===n?l.setAttribute('aria-current','step'):l.removeAttribute('aria-current')});
+ $('#h').textContent=HEAD[n][0];$('#hs').textContent=HEAD[n][1];$('#back').hidden=n===0;$('#go').textContent=n===3?'Submit Onboarding':'Continue';if(n===3)review();clear();$('#h').focus();scrollTo(0,0)};
+$('#back').onclick=()=>go(step-1);
+const ROLE_CODE={'Underwriter':'underwriter','Claims Officer':'claims_officer','Finance Officer':'finance_officer'};
+const form=()=>({
+ company:{legal_name:$('#c_name').value.trim(),naicom_licence:$('#c_lic').value.trim(),registered_address:$('#c_addr').value.trim(),contact_info:$('#c_contact').value.trim()},
+ admin:{full_name:$('#a_name').value.trim(),email:$('#a_email').value.trim(),phone:$('#a_phone').value.trim()},
+ teammates:$$('.p-mate').map(m=>{const [n,e]=m.querySelectorAll('input');return{full_name:n.value.trim(),email:e.value.trim(),team_role:ROLE_CODE[m.querySelector('select').value]}}).filter(t=>t.full_name||t.email),
+ product_categories:$$('#cats input:checked').map(c=>c.value),
+ accept_terms:$('#terms').checked});
+// The API names the field at fault ("admin.email"); go back to its step and mark it.
+const FIELD={'company.legal_name':[0,'#c_name'],'company.naicom_licence':[0,'#c_lic'],'company.registered_address':[0,'#c_addr'],'company.contact_info':[0,'#c_contact'],'admin.full_name':[1,'#a_name'],'admin.email':[1,'#a_email'],'admin.phone':[1,'#a_phone'],'teammates':[1,'#addmate'],'product_categories':[2,null],'accept_terms':[3,null]};
+const serverError=x=>{const f=FIELD[x.field];if(!f){$('#err').textContent=x.message;return}
+ go(f[0]);if(f[1]&&f[1]!=='#addmate')bad(f[1],x.message).focus();else if(f[0]===2)$('#caterr').textContent=x.message;else if(f[0]===3)$('#termerr').textContent=x.message;
+ $('#err').textContent=x.message};
+$('#wiz').onsubmit=async e=>{e.preventDefault();if(!validate())return;if(step<3)return go(step+1);
+ const b=$('#go');b.disabled=true;b.textContent='Submitting…';
+ let res;
+ try{res=await window.AtoniaPortalAuth.register(form())}
+ catch(x){b.disabled=false;b.textContent='Submit Onboarding';return serverError(x)}
+ $('#wiz').hidden=true;$('#prog').hidden=true;$('#h').textContent='Thank you';$('#hs').textContent='';
+ $('#donemsg').textContent=`We’ve emailed ${res.admin_email} a link to set the administrator’s password. It works for 72 hours. Once it’s set you can sign in, and ${res.company_name} shows as under review until Atonia approves it. Teammates are invited after approval. Your reference is ${res.company_code}.`;
+ $('#done').hidden=false;$('#done h2').focus()};
+go(0);
+}
+</script>
+</body>
+</html>

@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/admin.css">
 </head>
-<body class="adm">
-<!-- PREVIEW: this page has no login and shows sample data only. Connect a login and a database before it holds real client details. -->
+<body class="adm" data-signin-required>
+<!-- PREVIEW: sign-in is checked against the Atonia API, but every table still shows sample data. Connect the tables to the API before they hold real client details. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="ag" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#D4AF6A"/><stop offset="100%" stop-color="#A9812F"/></linearGradient>
 <symbol id="shield" viewBox="0 0 230 226"><g transform="translate(5,5)"><path d="M110 0L210 34V120C210 175 165 205 110 216C55 205 10 175 10 120V34Z" fill="#10243E" stroke="url(#ag)" stroke-width="7"/><path d="M110 48L158 168H134L124 140H96L86 168H62ZM110 88L100 120H120Z" fill="url(#ag)"/></g></symbol>
@@ -48,17 +48,19 @@
  <button class="a-icon a-sideclose" id="sideclose" aria-label="Close menu"><svg><use href="#a-x"/></svg></button>
  <nav id="nav"></nav>
  <a class="a-me" href="#/settings/profile"><span class="a-av" data-initials></span><span><b data-name></b><small data-email></small></span></a>
+ <button type="button" class="a-signout" data-signout>Sign out</button>
 </aside>
 <div class="a-scrim" id="scrim"></div>
 <div class="a-main">
  <header class="a-top"><button class="a-icon a-burger" id="burger" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg><use href="#a-menu"/></svg></button><h1 id="title" tabindex="-1">Dashboard</h1>
   <a class="a-icon" id="bell" href="#/notifications" aria-label="Notifications"><svg><use href="#a-bell"/></svg><i id="belldot" hidden></i></a><a class="a-av" data-initials href="#/settings/profile" aria-label="Your profile"></a></header>
- <p class="a-preview"><b>Preview with sample data.</b> No login is connected yet, so please do not enter real client details. Changes reset when you reload.</p>
+ <p class="a-preview"><b>Preview with sample data.</b> The tables are not connected to the database yet, so please do not enter real client details. Changes reset when you reload.</p>
  <main id="view"><noscript>The admin dashboard needs JavaScript. Please switch it on and reload.</noscript></main>
 </div>
 <dialog class="a-drawer" id="drawer" aria-labelledby="dtitle"></dialog>
 <div class="a-toast" id="toast" role="status"></div>
 <script src="assets/admin-data.js"></script>
+<script src="assets/admin-auth.js"></script>
 <script src="assets/admin.js"></script>
 </body>
 </html>

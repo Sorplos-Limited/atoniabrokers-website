@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | Atonia admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#10243E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 226'%3E%3Cpath d='M115 5L215 39V125C215 180 170 210 115 221C60 210 15 180 15 125V39Z' fill='%2310243E' stroke='%23C9A45C' stroke-width='10'/%3E%3Cpath d='M115 53L163 173H139L129 145H101L91 173H67ZM115 93L105 125H125Z' fill='%23C9A45C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="adm a-signin">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="ag" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#D4AF6A"/><stop offset="100%" stop-color="#A9812F"/></linearGradient>
+<symbol id="shield" viewBox="0 0 230 226"><g transform="translate(5,5)"><path d="M110 0L210 34V120C210 175 165 205 110 216C55 205 10 175 10 120V34Z" fill="#10243E" stroke="url(#ag)" stroke-width="7"/><path d="M110 48L158 168H134L124 140H96L86 168H62ZM110 88L100 120H120Z" fill="url(#ag)"/></g></symbol>
+</defs></svg>
+<main class="a-card a-login">
+ <div class="a-login-brand"><svg aria-hidden="true"><use href="#shield"/></svg><span><b>Atonia</b><small>Admin Dashboard</small></span></div>
+
+ <section id="step-signin">
+  <h1>Sign in</h1>
+  <p class="a-sub" id="why">Use your Atonia staff account.</p>
+  <form id="signin" novalidate>
+   <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required autofocus></div>
+   <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+   <p class="a-err" id="err" role="alert"></p>
+   <button class="btn navy" type="submit">Sign in</button>
+  </form>
+  <p class="a-login-foot">Forgot your password? Ask a super admin to reset it.</p>
+ </section>
+
+ <section id="step-code" hidden>
+  <h1 tabindex="-1">Check your email</h1>
+  <p class="a-sub" id="sent">We’ve emailed you a 6-digit sign-in code.</p>
+  <form id="code-form" novalidate>
+   <div class="field"><label for="code">Sign-in code</label><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+   <p class="a-err" id="kerr" role="alert"></p>
+   <button class="btn navy" type="submit">Continue</button>
+  </form>
+  <p class="a-login-foot">No email? Check spam, or <button type="button" class="a-link" id="again">sign in again</button> for a new code.</p>
+ </section>
+
+ <section id="step-change" hidden>
+  <h1 tabindex="-1">Choose a new password</h1>
+  <p class="a-sub">Your account has a temporary password. Choose your own to continue. Use at least 12 characters; a few unrelated words work well.</p>
+  <form id="change" novalidate>
+   <input type="email" id="cuser" autocomplete="username" hidden>
+   <div class="field"><label for="newpw">New password</label><input id="newpw" type="password" autocomplete="new-password" minlength="12" required></div>
+   <div class="field"><label for="newpw2">Type it again</label><input id="newpw2" type="password" autocomplete="new-password" minlength="12" required></div>
+   <p class="a-err" id="cerr" role="alert"></p>
+   <button class="btn navy" type="submit">Save and continue</button>
+  </form>
+  <p class="a-login-foot"><button type="button" class="a-link" id="other">Use another account</button></p>
+ </section>
+</main>
+<p class="a-login-note">For Atonia staff only. Sign-ins are recorded.</p>
+<script src="assets/admin-auth.js"></script>
+<script>
+{
+const A=window.AtoniaAuth,$=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search),next=A.safeNext(params.get('next'));
+const WHY={expired:'Your session expired. Sign in again to continue.',out:'You’ve signed out.'};
+if(WHY[params.get('why')])$('#why').textContent=WHY[params.get('why')];
+
+// Already signed in: go straight to the dashboard.
+const s=A.load();
+if(s&&s.staff&&!s.staff.must_change_password)location.replace(next);
+
+// current: the password just typed, kept in memory only until a temporary one
+// has been replaced. challenge: the API's handle for the emailed code.
+let current='',challenge='';
+const busy=(form,on,label)=>{const b=form.querySelector('button[type=submit]');if(!b.dataset.t)b.dataset.t=b.textContent;b.disabled=on;b.textContent=on?label:b.dataset.t};
+const fail=(box,msg,input)=>{$(box).textContent=msg||'';document.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(input){input.setAttribute('aria-invalid','true');input.focus()}};
+const show=step=>{for(const s of['signin','code','change'])$('#step-'+s).hidden=s!==step;if(step!=='signin')$('#step-'+step+' h1').focus()};
+
+// After the password or the code: either straight in, a code to type, or a temporary password to replace.
+const proceed=(r,pw)=>{
+ if(r.challenge){
+  challenge=r.challenge;current=pw;
+  const mins=Math.max(1,Math.round((new Date(r.expiresAt)-Date.now())/60000));
+  $('#sent').textContent=`We’ve emailed a 6-digit sign-in code to ${r.sentTo}. It works once, for ${mins} minute${mins===1?'':'s'}.`;
+  $('#code-form').reset();fail('#kerr');show('code');$('#code').focus();return;
+ }
+ const staff=r.staff||r;
+ if(staff.must_change_password){current=pw;$('#cuser').value=staff.email;show('change');return}
+ current='';location.replace(next);
+};
+
+const restart=()=>{current='';challenge='';$('#code-form').reset();$('#change').reset();fail('#kerr');fail('#cerr');$('#password').value='';show('signin');$('#password').focus()};
+
+$('#signin').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const email=$('#email'),pw=$('#password');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim()))return fail('#err','Enter the email address for your staff account.',email);
+ if(!pw.value)return fail('#err','Enter your password.',pw);
+ fail('#err');busy(e.target,true,'Signing in…');
+ try{const r=await A.login(email.value,pw.value),typed=pw.value;pw.value='';busy(e.target,false);proceed(r,typed)}
+ catch(err){fail('#err',err.message,err.status===401?pw:null);pw.value='';busy(e.target,false)}
+});
+
+$('#code-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const code=$('#code');code.value=code.value.replace(/\D/g,'');
+ if(code.value.length!==6)return fail('#kerr','Enter the 6-digit code from the email.',code);
+ fail('#kerr');busy(e.target,true,'Checking…');
+ try{const staff=await A.verify(challenge,code.value);challenge='';busy(e.target,false);proceed({staff},current)}
+ catch(err){
+  busy(e.target,false);code.value='';
+  // Locked or rate limited: this challenge can't be used again, so go back to the start.
+  if(err.status===429){restart();fail('#err',err.message);return}
+  fail('#kerr',err.message,code);
+ }
+});
+
+$('#again').addEventListener('click',restart);
+
+$('#change').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const a=$('#newpw'),b=$('#newpw2');
+ if(a.value.length<12)return fail('#cerr','Use at least 12 characters.',a);
+ if(a.value===current)return fail('#cerr','Choose a password different from the temporary one.',a);
+ if(a.value!==b.value)return fail('#cerr','The two passwords don’t match.',b);
+ fail('#cerr');busy(e.target,true,'Saving…');
+ try{const r=await A.changePassword(current,a.value),typed=a.value;$('#change').reset();busy(e.target,false);proceed(r,typed)}
+ catch(err){fail('#cerr',err.message,err.field==='new_password'?a:null);busy(e.target,false)}
+});
+
+$('#other').addEventListener('click',async()=>{await A.signOut();restart();$('#email').focus()});
+}
+</script>
+</body>
+</html>

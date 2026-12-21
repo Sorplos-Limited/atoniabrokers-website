@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | Atonia Insurer Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#10243E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 226'%3E%3Cpath d='M115 5L215 39V125C215 180 170 210 115 221C60 210 15 180 15 125V39Z' fill='%2310243E' stroke='%23C9A45C' stroke-width='10'/%3E%3Cpath d='M115 53L163 173H139L129 145H101L91 173H67ZM115 93L105 125H125Z' fill='%23C9A45C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/admin.css">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body class="adm">
+<!-- Sign-in talks to the Atonia API (assets/portal-auth.js). The portal behind it still shows sample data. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="ag" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#D4AF6A"/><stop offset="100%" stop-color="#A9812F"/></linearGradient>
+<symbol id="shield" viewBox="0 0 230 226"><g transform="translate(5,5)"><path d="M110 0L210 34V120C210 175 165 205 110 216C55 205 10 175 10 120V34Z" fill="#10243E" stroke="url(#ag)" stroke-width="7"/><path d="M110 48L158 168H134L124 140H96L86 168H62ZM110 88L100 120H120Z" fill="url(#ag)"/></g></symbol></defs></svg>
+<div class="p-auth">
+ <aside class="p-auth-art">
+  <div class="a-login-brand"><svg aria-hidden="true"><use href="#shield"/></svg><span><b>Atonia</b><small>Insurer Portal</small></span></div>
+  <div><h2>Review applications and settle claims faster.</h2><p>Atonia places business with you and keeps the paperwork in one place: applications, policies, claims and settlement, with your own reference numbers next to ours.</p>
+   <ul><li>Decide applications with the documents attached</li><li>Track Managed and Assisted claims</li><li>Reconcile premiums and commission</li></ul></div>
+  <small style="color:#8fa0b5">Atonia Insurance Brokers Limited · RC 9558616</small>
+ </aside>
+ <div class="p-auth-form"><main class="a-card a-login">
+
+ <section id="step-signin">
+  <h1>Sign in to Insurer Portal</h1>
+  <p class="a-sub" id="why">Access your insurer dashboard to manage applications, policies, and claims.</p>
+  <form id="signin" novalidate>
+   <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required autofocus></div>
+   <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></div>
+   <p class="a-err" id="err" role="alert"></p>
+   <button class="btn navy" type="submit">Sign In</button>
+  </form>
+  <p class="a-login-foot"><button type="button" class="a-link" data-go="forgot">Forgot your password?</button></p>
+  <p class="a-login-foot" style="margin-top:8px">New insurer? <a href="portal-register.html">Register your company</a></p>
+ </section>
+
+ <section id="step-code" hidden>
+  <h1 tabindex="-1">Check your email</h1>
+  <p class="a-sub" id="sent"></p>
+  <form id="code-form" novalidate>
+   <div class="field"><label for="code">Sign-in code</label><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+   <p class="a-err" id="kerr" role="alert"></p>
+   <button class="btn navy" type="submit">Continue</button>
+  </form>
+  <p class="a-login-foot"><button type="button" class="a-link" id="resend">Send a new code</button> · <button type="button" class="a-link" data-go="signin">Use another account</button></p>
+ </section>
+
+ <section id="step-forgot" hidden>
+  <h1 tabindex="-1">Reset your password</h1>
+  <p class="a-sub">We’ll email you a code to set a new one.</p>
+  <form id="forgot-form" novalidate>
+   <div class="field"><label for="femail">Email</label><input id="femail" type="email" autocomplete="username" required></div>
+   <div id="reset" hidden>
+    <div class="field" style="margin-bottom:16px"><label for="fcode">Code from the email</label><input id="fcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
+    <div class="field"><label for="fpw">New password</label><input id="fpw" type="password" autocomplete="new-password" minlength="12"><small class="p-help">At least 12 characters.</small></div>
+   </div>
+   <p class="a-err" id="ferr" role="alert"></p>
+   <button class="btn navy" type="submit">Email me a code</button>
+  </form>
+  <p class="a-login-foot"><button type="button" class="a-link" data-go="signin">Back to sign in</button></p>
+ </section>
+
+ </main></div>
+</div>
+<script src="assets/portal-auth.js"></script>
+<script>
+{
+const A=window.AtoniaPortalAuth,$=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search);
+const next=A.safeNext(params.get('next'));
+const WHY={expired:'Your session expired. Sign in again to continue.',out:'You’ve signed out.',reset:'Password changed. Sign in with the new one.',set:'Your password is set. Sign in to continue.'};
+if(WHY[params.get('why')])$('#why').textContent=WHY[params.get('why')];
+if(A.load())location.replace(next);
+
+const EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const fail=(box,msg,input)=>{$(box).textContent=msg||'';document.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(input){input.setAttribute('aria-invalid','true');input.focus()}};
+const show=step=>{for(const s of['signin','code','forgot'])$('#step-'+s).hidden=s!==step;if(step!=='signin')$('#step-'+step+' h1').focus();else $('#email').focus()};
+const busy=(b,on,label)=>{if(!b.dataset.t)b.dataset.t=b.textContent;b.disabled=on;b.textContent=on?label:b.dataset.t};
+const resetForgot=()=>{$('#reset').hidden=true;$('#fcode').value='';$('#fpw').value='';const b=$('#forgot-form button[type=submit]');b.dataset.t='Email me a code';b.textContent='Email me a code'};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{fail('#err');fail('#kerr');fail('#ferr');if(b.dataset.go==='forgot'){$('#femail').value=$('#email').value;resetForgot()}show(b.dataset.go)});
+
+// The password is kept only in this closure, and only between the two steps, so
+// "Send a new code" can sign in again without asking for it.
+let challenge=null,pending=null;
+const done=()=>{pending=null;location.replace(next)};
+const startCode=r=>{challenge=r.challenge;
+ const mins=Math.max(1,Math.round((new Date(r.expiresAt)-Date.now())/60000))||10;
+ $('#sent').textContent=`We sent a 6-digit code to ${r.sentTo}. Enter it to finish signing in. It expires in ${mins} minutes.`;
+ $('#code-form').reset();fail('#kerr');show('code')};
+const signIn=async(email,password)=>{const r=await A.login(email,password);if(r.challenge){pending={email,password};startCode(r)}else done()};
+
+$('#signin').onsubmit=async e=>{e.preventDefault();const em=$('#email'),pw=$('#password'),b=e.target.querySelector('button');
+ if(!EMAIL.test(em.value.trim()))return fail('#err','Enter the email address for your portal account.',em);
+ if(!pw.value)return fail('#err','Enter your password.',pw);
+ fail('#err');busy(b,true,'Signing in…');
+ try{await signIn(em.value.trim(),pw.value);pw.value=''}
+ catch(x){fail('#err',x.message,x.status===401?pw:null)}
+ finally{busy(b,false)}};
+$('#resend').onclick=async()=>{if(!pending)return show('signin');const b=$('#resend');fail('#kerr');busy(b,true,'Sending…');
+ try{await signIn(pending.email,pending.password);$('#sent').textContent=$('#sent').textContent.replace(/^We sent a /,'We sent a new ')}
+ catch(x){fail('#kerr',x.message)}finally{busy(b,false)}};
+$('#code-form').onsubmit=async e=>{e.preventDefault();const c=$('#code'),b=e.target.querySelector('button');c.value=c.value.replace(/\D/g,'');
+ if(c.value.length!==6)return fail('#kerr','Enter the 6-digit code from the email.',c);
+ busy(b,true,'Checking…');
+ try{await A.verify(challenge,c.value);done()}
+ catch(x){
+  // A burnt code or a lockout can't be retried here: start again from the password.
+  if(x.status===429){pending=null;show('signin');fail('#err',x.message)}else fail('#kerr',x.message,c)}
+ finally{busy(b,false)}};
+$('#forgot-form').onsubmit=async e=>{e.preventDefault();const em=$('#femail'),b=e.target.querySelector('button[type=submit]');
+ if(!EMAIL.test(em.value.trim()))return fail('#ferr','Enter the email address for your portal account.',em);
+ if($('#reset').hidden){fail('#ferr');busy(b,true,'Sending…');
+  try{await A.forgot(em.value)}catch(x){busy(b,false);return fail('#ferr',x.message)}
+  busy(b,false);$('#reset').hidden=false;b.dataset.t='Set new password';b.textContent='Set new password';
+  $('#ferr').textContent='If that email has a portal account, a code is on its way. It works for 15 minutes.';$('#fcode').focus();return}
+ if(!/^\d{6}$/.test($('#fcode').value.trim()))return fail('#ferr','Enter the 6-digit code from the email.',$('#fcode'));
+ const problem=A.passwordProblem($('#fpw').value);if(problem)return fail('#ferr',problem,$('#fpw'));
+ busy(b,true,'Saving…');
+ try{await A.reset(em.value,$('#fcode').value,$('#fpw').value);location.replace('portal-login.html?why=reset')}
+ catch(x){fail('#ferr',x.message,x.field==='code'?$('#fcode'):x.field==='new_password'?$('#fpw'):null)}
+ finally{busy(b,false)}};
+}
+</script>
+</body>
+</html>
