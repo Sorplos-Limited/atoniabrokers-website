@@ -12,7 +12,6 @@ window.__PC_CONFIG = Object.assign({"brand":{"product_name":"Atonia Sentinel","s
   var BASE = ((document.currentScript && document.currentScript.src) || '').replace(/[^\/]*$/, '');
   var GAS = C.backend === 'gas';
 
-  // ---------- transport ----------
   function post(action, payload) {
     var url = GAS ? C.endpoint : C.endpoint.replace(/\/$/, '') + '/' + action;
     var body = GAS ? Object.assign({ action: action }, payload) : payload;
@@ -24,7 +23,6 @@ window.__PC_CONFIG = Object.assign({"brand":{"product_name":"Atonia Sentinel","s
     try { var v = localStorage.getItem('pc-visitor'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('pc-visitor', v); } return v; } catch (e) { return undefined; }
   }
 
-  // ---------- PDF preparation on the customer's device ----------
   function loadPdfLib() {
     if (window.PDFLib) return Promise.resolve(window.PDFLib);
     return new Promise(function (res, rej) {
@@ -72,7 +70,6 @@ window.__PC_CONFIG = Object.assign({"brand":{"product_name":"Atonia Sentinel","s
     });
   }
 
-  // ---------- helpers ----------
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     if (attrs) for (var k in attrs) {
@@ -125,7 +122,6 @@ window.__PC_CONFIG = Object.assign({"brand":{"product_name":"Atonia Sentinel","s
     });
   }
 
-  // ---------- app ----------
   function App(host) {
     this.host = host;
     this.files = [];
@@ -187,7 +183,6 @@ window.__PC_CONFIG = Object.assign({"brand":{"product_name":"Atonia Sentinel","s
     ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('pc-over'); }); });
     drop.addEventListener('drop', function (ev) { add(ev.dataTransfer.files); });
 
-    // Optional questions
     var qs = el('details', { class: 'pc-more' }, [el('summary', { text: 'Tell us a little more (optional, makes the review sharper)' })]);
     C.context_questions.forEach(function (q) {
       var row = el('fieldset', { class: 'pc-q' }, [el('legend', { text: q.label })]);
@@ -570,7 +565,6 @@ window.__PC_CONFIG = Object.assign({"brand":{"product_name":"Atonia Sentinel","s
     ]);
   };
 
-  // ---------- mounting ----------
   function openModal() {
     var existing = document.querySelector('.pc-modal');
     if (existing) { existing.hidden = false; existing.querySelector('.pc-modal-box').focus(); return; }
