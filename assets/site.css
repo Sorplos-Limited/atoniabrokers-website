@@ -352,3 +352,16 @@ footer a:hover{color:#fff}
 .util a.on{color:#fff}
 .tiles[hidden]{display:none}
 .drawer .dl.on{color:var(--gold)}
+
+/* Layout fixes, 23 Dec 2026 */
+.nav,.util .wrap{padding-inline:clamp(16px,3vw,48px)}
+.util .wrap{max-width:1340px}
+.mi>button,.mi>a{white-space:nowrap;padding:0 10px}
+.nav .cta{white-space:nowrap}
+/* The hero's padding sits inside its max-width; widen it so its content lines up with .wrap below. */
+.slide{max-width:calc(1240px + 2*max(5vw,16px))}
+.hero.paused .dot.on i b,.hero.stopped .dot.on i b{animation-play-state:paused}
+.arrow.pause svg{width:16px;height:16px}
+.ptab{white-space:nowrap}
+@media(max-width:1240px){.menu,.nav .cta{display:none}.burger{display:inline-flex;align-items:center}}
+@media(max-width:600px){.ptabs{flex-wrap:nowrap}.ptab{flex:1 1 auto;padding:0 12px;font-size:14px}}
