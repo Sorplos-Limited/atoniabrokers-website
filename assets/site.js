@@ -29,9 +29,13 @@ if(slides.length){
  const dots=$('#dots'),hero=$('#hero');let i=0,t=null;
  dots.innerHTML=slides.map((_,k)=>`<button class="dot" aria-label="Show slide ${k+1}"><i><b></b></i></button>`).join('');
  const db=[...dots.children];
- const go=k=>{i=(k+slides.length)%slides.length;slides.forEach((s,j)=>{s.classList.toggle('on',j===i);s.setAttribute('aria-hidden',j!==i)});db.forEach((d,j)=>{d.classList.remove('on');if(j===i){void d.offsetWidth;d.classList.add('on')}});clearTimeout(t);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setTimeout(()=>{if(!hero.classList.contains('paused'))go(i+1);else go(i)},7000)};
+ const go=k=>{i=(k+slides.length)%slides.length;slides.forEach((s,j)=>{s.classList.toggle('on',j===i);s.setAttribute('aria-hidden',j!==i)});db.forEach((d,j)=>{d.classList.remove('on');if(j===i){void d.offsetWidth;d.classList.add('on')}});clearTimeout(t);if(!hero.classList.contains('stopped')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setTimeout(()=>{if(!hero.classList.contains('paused'))go(i+1);else go(i)},7000)};
  db.forEach((d,k)=>d.addEventListener('click',()=>go(k)));
  $('#prev').addEventListener('click',()=>go(i-1));$('#next').addEventListener('click',()=>go(i+1));
+ const pb=document.createElement('button');pb.className='arrow pause';pb.type='button';
+ const setStop=on=>{hero.classList.toggle('stopped',on);pb.setAttribute('aria-pressed',on);pb.setAttribute('aria-label',on?'Play slides':'Pause slides');pb.innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';if(!on)go(i);else clearTimeout(t)};
+ $('#next').after(pb);pb.addEventListener('click',()=>setStop(!hero.classList.contains('stopped')));setStop(matchMedia('(prefers-reduced-motion: reduce)').matches);
+ hero.addEventListener('focusin',()=>hero.classList.add('paused'));hero.addEventListener('focusout',e=>{if(!hero.contains(e.relatedTarget)){hero.classList.remove('paused');go(i)}});
  hero.addEventListener('mouseenter',()=>hero.classList.add('paused'));hero.addEventListener('mouseleave',()=>{hero.classList.remove('paused');go(i)});
  hero.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
  let sx=null;hero.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});hero.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(i+(dx<0?1:-1));sx=null});
