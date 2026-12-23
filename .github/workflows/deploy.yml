@@ -1,13 +1,14 @@
 name: Deploy website
 
-# Copies the site to the staging droplet, where Caddy serves www.atoniabrokers.com
-# (owner, 22 Dec 2026: the site moves off GitHub Pages). Off until the
-# repository variable SITE_DEPLOY is on.
+# Off until the repository variable SITE_DEPLOY is on.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: deploy-site
@@ -20,13 +21,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: SSH setup
+        env:
+          HOST_KEY: ${{ secrets.DROPLET_HOST_KEY }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.DROPLET_HOST_KEY }}" >> ~/.ssh/known_hosts
+          printf '%s\n' "$HOST_KEY" >> ~/.ssh/known_hosts
           install -m 600 /dev/null ~/.ssh/id_ed25519
-          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
       - name: Copy
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DROPLET_HOST }}
         run: |
           rsync -rlz --delete --chmod=D755,F644 \
             --exclude .git --exclude .github --exclude .vscode --exclude CNAME --exclude README.md \
-            ./ "${{ secrets.DEPLOY_USER }}@${{ secrets.DROPLET_HOST }}:/var/www/atoniabrokers/"
+            ./ "$TARGET:/var/www/atoniabrokers/"
