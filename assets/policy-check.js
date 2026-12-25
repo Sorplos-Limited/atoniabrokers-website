@@ -187,7 +187,7 @@ window.__PC_CONFIG = Object.assign({"brand":{"product_name":"Atonia Sentinel","s
     C.context_questions.forEach(function (q) {
       var row = el('fieldset', { class: 'pc-q' }, [el('legend', { text: q.label })]);
       if (q.type === 'number') {
-        row.appendChild(el('input', { type: 'number', min: '0', inputmode: 'numeric', placeholder: q.placeholder || '', class: 'pc-num',
+        row.appendChild(el('input', { type: 'number', min: '0', inputmode: 'numeric', placeholder: q.placeholder || '', class: 'pc-num', 'aria-label': q.label,
           oninput: function (e) { if (e.target.value === '') delete self.ctx[q.key]; else self.ctx[q.key] = Number(e.target.value); } }));
       } else {
         var chips = el('div', { class: 'pc-chips' });
