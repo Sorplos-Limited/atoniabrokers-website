@@ -401,7 +401,9 @@ main:focus{outline:none}
  html{scroll-padding-top:80px}
  .ctas .btn{width:100%}
  .tlink{width:100%;justify-content:center}
+ .crumbs{align-items:center}
  .crumbs a{display:inline-flex;align-items:center;min-height:32px}
+ .phero .emblem{display:none}
  .cdet a{display:inline-block;padding-block:6px}
  .slide{padding-bottom:120px}
  .hctl{bottom:48px}
