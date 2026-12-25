@@ -43,7 +43,7 @@
 .pc-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--pc-line);background:var(--pc-bg);color:var(--pc-ink);border-radius:999px;padding:11px 20px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
 .pc-btn.pc-primary{background:var(--pc-primary);border-color:var(--pc-primary);color:#fff}
 .pc-btn:disabled{opacity:.6;cursor:default}
-.pc-link{background:none;border:0;padding:0;color:var(--pc-primary);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+.pc-link{background:none;border:0;padding:0;color:var(--goldd,var(--pc-primary));text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
 .pc-small{font-size:13px;color:var(--pc-mute);margin:8px 0 0}
 .pc-note{padding:14px 16px;border-radius:12px;background:var(--pc-panel)}
 .pc-steps{list-style:none;padding:0;margin:18px 0}

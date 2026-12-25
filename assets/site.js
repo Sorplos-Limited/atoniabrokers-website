@@ -5,23 +5,47 @@ const naira=n=>'₦'+Math.round(n).toLocaleString('en-GB');
 const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)?n:0};
 const store={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const yr=$('#yr');if(yr)yr.textContent=new Date().getFullYear();
+document.documentElement.classList.add('js');
 
 /* mega menus */
 const mis=$$('.mi');
 const closeAll=()=>mis.forEach(m=>{m.classList.remove('open');const b=m.querySelector('button');if(b)b.setAttribute('aria-expanded','false')});
-mis.forEach(m=>{const b=m.querySelector('button');if(!b)return;
+mis.forEach((m,k)=>{const b=m.querySelector('button');if(!b)return;
+ b.type='button';const mg=m.querySelector('.mega');if(mg){mg.id='mega'+k;b.setAttribute('aria-controls',mg.id)}
  b.addEventListener('click',e=>{e.stopPropagation();const o=!m.classList.contains('open');closeAll();if(o){m.classList.add('open');b.setAttribute('aria-expanded','true')}});
  m.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches){closeAll();m.classList.add('open');b.setAttribute('aria-expanded','true')}});
  m.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)closeAll()});
+ m.addEventListener('focusout',e=>{if(!m.contains(e.relatedTarget)){m.classList.remove('open');b.setAttribute('aria-expanded','false')}});
+ m.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){e.stopPropagation();closeAll();b.focus()}});
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.mi'))closeAll()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();closeDrawer()}});
 
 /* drawer */
 const drawer=$('#drawer'),burger=$('#burger');
-const closeDrawer=()=>{if(!drawer)return;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');if(burger)burger.setAttribute('aria-expanded','false')};
-if(burger)burger.addEventListener('click',()=>{drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');burger.setAttribute('aria-expanded','true')});
-if(drawer)drawer.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeDrawer()});
+const focusables=()=>drawer?[...drawer.querySelectorAll('a[href],button,summary')].filter(el=>el.offsetParent!==null):[];
+const closeDrawer=()=>{if(!drawer||!drawer.classList.contains('open'))return;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');document.documentElement.classList.remove('drawer-open');if(burger){burger.setAttribute('aria-expanded','false');burger.focus()}};
+if(burger)burger.addEventListener('click',()=>{drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');document.documentElement.classList.add('drawer-open');burger.setAttribute('aria-expanded','true');const c=drawer.querySelector('.close');if(c)c.focus()});
+if(drawer){
+ drawer.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeDrawer()});
+ drawer.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=focusables();if(!f.length)return;const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+ matchMedia('(min-width:1241px)').addEventListener('change',e=>{if(e.matches)closeDrawer()});
+}
+
+/* sticky phone bar: hidden over the hero and while typing */
+const sticky=$('.sticky');
+if(sticky){
+ const typing=()=>{const a=document.activeElement;return a&&a.matches('input,textarea,select')};
+ const upd=()=>sticky.classList.toggle('show',scrollY>innerHeight*.7&&!typing());
+ addEventListener('scroll',upd,{passive:true});document.addEventListener('focusin',upd);document.addEventListener('focusout',()=>setTimeout(upd,0));upd();
+}
+
+/* tab keyboard support */
+const tabKeys=(list,sel)=>list.addEventListener('keydown',e=>{const ts=[...list.querySelectorAll(sel)],i=ts.indexOf(document.activeElement);if(i<0)return;
+ const n=e.key==='ArrowRight'||e.key==='ArrowDown'?i+1:e.key==='ArrowLeft'||e.key==='ArrowUp'?i-1:e.key==='Home'?0:e.key==='End'?ts.length-1:null;
+ if(n===null)return;e.preventDefault();const t=ts[(n+ts.length)%ts.length];t.focus();t.click()});
+const syncTabs=(list,sel)=>list.querySelectorAll(sel).forEach(t=>t.tabIndex=t.getAttribute('aria-selected')==='true'?0:-1);
 
 /* hero carousel */
 const slides=$$('.slide');
@@ -44,7 +68,11 @@ if(slides.length){
 
 /* product picker tabs */
 const pt=$('#ptabs');
-if(pt){pt.addEventListener('click',e=>{const b=e.target.closest('.ptab');if(!b)return;$$('.ptab').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tiles').forEach(g=>g.hidden=g.dataset.k!==b.dataset.k)})}
+if(pt){
+ $$('.ptab').forEach(b=>{b.type='button';b.id='tab-'+b.dataset.k;const g=$(`.tiles[data-k="${b.dataset.k}"]`);if(g){g.id='panel-'+b.dataset.k;g.setAttribute('role','tabpanel');g.setAttribute('aria-labelledby',b.id);b.setAttribute('aria-controls',g.id)}});
+ pt.addEventListener('click',e=>{const b=e.target.closest('.ptab');if(!b)return;$$('.ptab').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tiles').forEach(g=>g.hidden=g.dataset.k!==b.dataset.k);syncTabs(pt,'.ptab')});
+ tabKeys(pt,'.ptab');syncTabs(pt,'.ptab');
+}
 
 /* risk map */
 const spots=$('#spots');
@@ -73,7 +101,7 @@ const qs=$('#qs');
 if(qs){
  const Q=JSON.parse($('#checkdata').textContent);
  const ans=['y','u','n',null,null,null,null,null];
- qs.innerHTML=Q.map((x,i)=>`<div class="q"><p>${esc(x.q)}<small>${esc(x.s)}</small></p><div class="seg" role="group" aria-label="Answer">${[['y','Yes'],['u','Not sure'],['n','No']].map(o=>`<button type="button" data-i="${i}" data-v="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('')}</div></div>`).join('');
+ qs.innerHTML=Q.map((x,i)=>`<div class="q"><p>${esc(x.q)}<small>${esc(x.s)}</small></p><div class="seg" role="group" aria-label="${esc(x.q)}">${[['y','Yes'],['u','Not sure'],['n','No']].map(o=>`<button type="button" data-i="${i}" data-v="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('')}</div></div>`).join('');
  const arc=p=>{const a=Math.PI*(1-p),r=92;return [110+r*Math.cos(a),112-r*Math.sin(a)]};
  const render=()=>{
   $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',ans[b.dataset.i]===b.dataset.v));
@@ -110,8 +138,9 @@ if($('#si')){
 const cs=$('#csteps');
 if(cs){
  const C=JSON.parse($('#claimdata').textContent);
- cs.innerHTML=C.steps.map((s,i)=>`<button class="stepb" role="tab" data-i="${i}" aria-selected="false"><small>Stage ${i+1}</small><b>${esc(s[0])}</b></button>`).join('');
- const showS=i=>{$$('.stepb').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===i));const s=C.steps[i];$('#cstep').innerHTML=`<div><h3>${esc(s[0])}</h3><p style="margin-top:10px">${esc(s[1])}</p></div><div><b>What you do</b><ul>${s[2].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`};
+ cs.innerHTML=C.steps.map((s,i)=>`<button class="stepb" type="button" role="tab" id="stage${i}" aria-controls="cstep" data-i="${i}" aria-selected="false"><small>Stage ${i+1}</small><b>${esc(s[0])}</b></button>`).join('');
+ const panel=$('#cstep');if(panel)panel.setAttribute('role','tabpanel');tabKeys(cs,'.stepb');
+ const showS=i=>{$$('.stepb').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===i));syncTabs(cs,'.stepb');if(panel)panel.setAttribute('aria-labelledby','stage'+i);const s=C.steps[i];$('#cstep').innerHTML=`<div><h3>${esc(s[0])}</h3><p style="margin-top:10px">${esc(s[1])}</p></div><div><b>What you do</b><ul>${s[2].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`};
  cs.addEventListener('click',e=>{const b=e.target.closest('.stepb');if(b)showS(+b.dataset.i)});showS(0);
  const saved=store.get('atoniaClaimList')||[];
  $('#clist').innerHTML=C.first.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${saved.includes(i)?'checked':''}><span>${esc(t)}</span></label>`).join('');
@@ -134,8 +163,10 @@ if(form){
  const busy=b=>{if(btn){btn.disabled=b;btn.textContent=b?'Sending…':btnText}};
  form.addEventListener('submit',async e=>{e.preventDefault();
   const n=$('#fname').value.trim(),em=$('#femail').value.trim(),co=$('#fco').value.trim(),ph=$('#fphone').value.trim(),rn=$('#frenew').value,msg=$('#fmsg').value.trim();
-  if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#ferr').textContent='Please add your name and a valid email address.';return}
-  if(!$('#fconsent').checked){$('#ferr').textContent='Please tick the consent box so we can reply.';return}
+  const bad=[[!n,'#fname'],[!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em),'#femail'],[!$('#fconsent').checked,'#fconsent']];
+  bad.forEach(([b,s])=>{const el=$(s);if(b){el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby','ferr')}else{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')}});
+  const first=bad.find(x=>x[0]);
+  if(first){$('#ferr').textContent=first[1]==='#fconsent'?'Please tick the consent box so we can reply.':'Please add your name and a valid email address.';$(first[1]).focus();return}
   $('#ferr').textContent='';
   const body=`Name: ${n}\nCompany: ${co}\nEmail: ${em}\nPhone: ${ph}\nArea to review: ${sel.value}\nNext renewal: ${rn}\n\n${msg}`;
   $('#pre').textContent=body;
@@ -143,7 +174,7 @@ if(form){
   const head=$('#sent b'),sub=$('#sent span');
   if(API===null){/* No enquiry API is live: offer the email draft, as before. */
    $('#pre').style.display='';const acts0=$('#sent div');if(acts0)acts0.style.display='flex';
-   $('#sent').classList.add('show');$('#sent').scrollIntoView({block:'nearest'});return}
+   $('#sent').classList.add('show');$('#sent').scrollIntoView({block:'nearest'});$('#sent').focus({preventScroll:true});return}
   busy(true);let saved=false;
   try{const r=await fetch(API+'/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({name:n,company:co,email:em,phone:ph,topic:sel.value,renewal_month:rn,message:msg,consent:true,page:location.pathname,website:($('#fweb')||{}).value||''})});
@@ -153,7 +184,7 @@ if(form){
   }catch(_){/* server unreachable: fall back to email */}
   if(!saved){head.textContent='We could not send it automatically.';sub.textContent='Please open it in your email app, or copy it and send it to info@atoniabrokers.com.'}
   const acts=$('#sent div');if(acts)acts.style.display=saved?'none':'flex';$('#pre').style.display=saved?'none':'';
-  busy(false);$('#sent').classList.add('show');$('#sent').scrollIntoView({block:'nearest'});
+  busy(false);$('#sent').classList.add('show');$('#sent').scrollIntoView({block:'nearest'});$('#sent').focus({preventScroll:true});
  });
  $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('To: info@atoniabrokers.com\n\n'+$('#pre').textContent);$('#copy').textContent='Copied'}catch(_){$('#copy').textContent='Select the text below to copy'}});
 }
