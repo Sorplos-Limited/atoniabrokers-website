@@ -157,8 +157,8 @@ if(form){
  sel.innerHTML=topics.map(t=>`<option>${esc(t)}</option>`).join('');
  const want=new URLSearchParams(location.search).get('topic');if(want&&topics.includes(want))sel.value=want;
  try{const c=sessionStorage.getItem('atoniaCheck');if(c){$('#fmsg').value=c;sessionStorage.removeItem('atoniaCheck')}}catch(_){}
- // Same server in production; FastAPI on port 8001 while testing with Live Server.
- const API=window.ATONIA_API??(location.port==='5501'?'http://127.0.0.1:8001':null); // null: no backend yet, email only
+ // Set window.ATONIA_API to the API's origin (no trailing slash) once atonia-brokers-backend serves POST /v1/enquiries. Unset: email only.
+ const API=window.ATONIA_API??null;
  const btn=form.querySelector('button[type=submit]'),btnText=btn?btn.textContent:'';
  const busy=b=>{if(btn){btn.disabled=b;btn.textContent=b?'Sending…':btnText}};
  form.addEventListener('submit',async e=>{e.preventDefault();
@@ -176,11 +176,11 @@ if(form){
    $('#pre').style.display='';const acts0=$('#sent div');if(acts0)acts0.style.display='flex';
    $('#sent').classList.add('show');$('#sent').scrollIntoView({block:'nearest'});$('#sent').focus({preventScroll:true});return}
   busy(true);let saved=false;
-  try{const r=await fetch(API+'/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},
+  try{const r=await fetch(API+'/v1/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({name:n,company:co,email:em,phone:ph,topic:sel.value,renewal_month:rn,message:msg,consent:true,page:location.pathname,website:($('#fweb')||{}).value||''})});
    const j=await r.json().catch(()=>({}));
    if(r.ok){saved=true;head.textContent='Request received.';sub.textContent=j.message||'Thank you, an Atonia broker will be in touch.';form.reset();sel.value=want&&topics.includes(want)?want:topics[0]}
-   else if(r.status===422||r.status===429){$('#ferr').textContent=j.detail||'Please check the form.';busy(false);return}
+   else if((r.status===400&&j.field)||r.status===422||r.status===429){$('#ferr').textContent=j.detail||'Please check the form.';busy(false);return}
   }catch(_){/* server unreachable: fall back to email */}
   if(!saved){head.textContent='We could not send it automatically.';sub.textContent='Please open it in your email app, or copy it and send it to info@atoniabrokers.com.'}
   const acts=$('#sent div');if(acts)acts.style.display=saved?'none':'flex';$('#pre').style.display=saved?'none':'';
